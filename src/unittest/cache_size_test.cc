@@ -22,7 +22,7 @@ TEST(ParseMeminfoFileTest, PrefersMemAvailable) {
     ASSERT_TRUE(parse_meminfo_file(contents, &mem_avail));
     /* MemAvailable must be reported as-is; the other fields must not be
     added on top of it, since the kernel already accounts for them. */
-    ASSERT_EQ(uint64_t(9423100) * KB, mem_avail);
+    ASSERT_EQ(static_cast<uint64_t>(9423100) * KB, mem_avail);
 }
 
 TEST(ParseMeminfoFileTest, MemAvailableAfterOtherFields) {
@@ -38,7 +38,7 @@ TEST(ParseMeminfoFileTest, MemAvailableAfterOtherFields) {
         "SwapCached:            0 kB\n";
     uint64_t mem_avail = 0;
     ASSERT_TRUE(parse_meminfo_file(contents, &mem_avail));
-    ASSERT_EQ(uint64_t(9423100) * KB, mem_avail);
+    ASSERT_EQ(static_cast<uint64_t>(9423100) * KB, mem_avail);
 }
 
 TEST(ParseMeminfoFileTest, FallsBackToMemFreePlusCachedPlusBuffers) {
@@ -51,7 +51,8 @@ TEST(ParseMeminfoFileTest, FallsBackToMemFreePlusCachedPlusBuffers) {
         "SwapCached:       130948 kB\n";
     uint64_t mem_avail = 0;
     ASSERT_TRUE(parse_meminfo_file(contents, &mem_avail));
-    ASSERT_EQ((uint64_t(1252388) + 280312 + 3354160) * KB, mem_avail);
+    ASSERT_EQ((static_cast<uint64_t>(1252388) + 280312 + 3354160) * KB,
+              mem_avail);
 }
 
 TEST(ParseMeminfoFileTest, FallbackRequiresBuffers) {
@@ -181,7 +182,7 @@ TEST(ParseMeminfoFileTest, IgnoresUnrelatedFields) {
         "Hugepagesize:       2048 kB\n";
     uint64_t mem_avail = 0;
     ASSERT_TRUE(parse_meminfo_file(contents, &mem_avail));
-    ASSERT_EQ(uint64_t(9423100) * KB, mem_avail);
+    ASSERT_EQ(static_cast<uint64_t>(9423100) * KB, mem_avail);
 }
 
 TEST(ParseMeminfoFileTest, TrailingNewlineIsFine) {
@@ -192,7 +193,8 @@ TEST(ParseMeminfoFileTest, TrailingNewlineIsFine) {
         "\n";
     uint64_t mem_avail = 0;
     ASSERT_TRUE(parse_meminfo_file(contents, &mem_avail));
-    ASSERT_EQ((uint64_t(1000000) + 280312 + 3000000) * KB, mem_avail);
+    ASSERT_EQ((static_cast<uint64_t>(1000000) + 280312 + 3000000) * KB,
+              mem_avail);
 }
 
 TEST(ParseMeminfoFileTest, NoTrailingNewlineIsFine) {
@@ -202,7 +204,8 @@ TEST(ParseMeminfoFileTest, NoTrailingNewlineIsFine) {
         "Cached:          3000000 kB";
     uint64_t mem_avail = 0;
     ASSERT_TRUE(parse_meminfo_file(contents, &mem_avail));
-    ASSERT_EQ((uint64_t(1000000) + 280312 + 3000000) * KB, mem_avail);
+    ASSERT_EQ((static_cast<uint64_t>(1000000) + 280312 + 3000000) * KB,
+              mem_avail);
 }
 
 }  // namespace unittest
