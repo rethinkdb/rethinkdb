@@ -168,6 +168,20 @@ TEST(UTF8ValidationStressTest, MiscBoundaryConditions) {
     ASSERT_FALSE(utf8::is_valid("\xf4\x90\x80\x80")); // U+00110000
 }
 
+TEST(UTF8ValidationStressTest, SurrogateCodepoints) {
+    // Surrogate halves are not Unicode scalar values, so RFC 3629 forbids
+    // encoding them in UTF-8.
+    utf8::reason_t reason;
+    ASSERT_FALSE(utf8::is_valid("\xed\xa0\x80")); // U+0000D800
+    ASSERT_FALSE(utf8::is_valid("\xed\xbf\xbf")); // U+0000DFFF
+    // CESU-8 encoding of U+0001D11E as a surrogate pair
+    ASSERT_FALSE(utf8::is_valid("\xed\xa0\xb4\xed\xb4\x9e"));
+
+    ASSERT_FALSE(utf8::is_valid("\xed\xa0\x80", &reason));
+    ASSERT_EQ(2, reason.position);
+    ASSERT_STREQ("Surrogate character encoded", reason.explanation);
+}
+
 TEST(UTF8ValidationStressTest, ImpossibleBytes) {
     ASSERT_FALSE(utf8::is_valid("\xfe"));
     ASSERT_FALSE(utf8::is_valid("\xff"));
