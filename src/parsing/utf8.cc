@@ -228,6 +228,11 @@ Iterator next_codepoint(Iterator start, Iterator end, char32_t *codepoint,
             // Not minimum bytes required to represent character, so wrong
             return fail("Overlong encoding seen",
                         start, position, codepoint, reason);
+        } else if (*codepoint >= 0xD800 && *codepoint <= 0xDFFF) {
+            // Surrogate halves are not Unicode scalar values, so UTF-8 is not
+            // allowed to encode them (RFC 3629, section 3).
+            return fail("Surrogate character encoded",
+                        start, position, codepoint, reason);
         } else {
             return position;
         }
