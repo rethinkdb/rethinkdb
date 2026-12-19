@@ -7,6 +7,9 @@ import sys, traceback
 def escape(string):
     return string.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
+def escape_bytes(contents):
+    return escape(contents.decode('latin-1').encode('unicode_escape').decode('ascii'))
+
 class Block(object):
     pass
 
@@ -107,11 +110,11 @@ class BtreeKey(object):
     
     def print_html(self):
         if len(self.name) < 15:
-            print("""<code>%s</code>""" % escape(self.name.encode("string-escape")))
+            print("""<code>%s</code>""" % escape_bytes(self.name))
         else:
             print("""<code>%s</code>...<code>%s</code>""" % \
-                (escape(self.name[:8].encode("string-escape")),
-                 escape(self.name[-8:].encode("string-escape"))))
+                (escape_bytes(self.name[:8]),
+                 escape_bytes(self.name[-8:])))
 
 class BtreeValue(object):
     
@@ -159,11 +162,11 @@ class BtreeSmallValue(BtreeValue):
     def print_html(self):
         # TODO: CAS, flags, and exptime.
         if len(self.contents) < 15:
-            print("""<code>%s</code>""" % escape(self.contents.encode("string-escape")))
+            print("""<code>%s</code>""" % escape_bytes(self.contents))
         else:
             print("""<code>%s</code>...<code>%s</code>""" % \
-                (escape(self.contents[:8].encode("string-escape")),
-                 escape(self.contents[-8:].encode("string-escape"))))
+                (escape_bytes(self.contents[:8]),
+                 escape_bytes(self.contents[-8:])))
 
 class BtreeLargeValue(BtreeValue):
     
@@ -227,7 +230,7 @@ class BtreeLargeValueBlock(object):
         self.contents = contents
     
     def print_html(self):
-        print("""<code>%s</code>""" % escape(self.contents.encode("string-escape")))
+        print("""<code>%s</code>""" % escape_bytes(self.contents))
 
 class BtreeNode(object):
     
@@ -236,7 +239,7 @@ class BtreeNode(object):
     @classmethod
     def from_block(cls, bgrp, block):
         
-        type = ord(block[0])
+        type = block[0]
         if type == 1:
             return BtreeLeafNode.from_block(bgrp, block)
         elif type == 2:
@@ -310,7 +313,7 @@ class BtreeInternalNode(BtreeNode):
             key, offset = BtreeKey.parse(block, offset)
             pairs.append((key, subtree))
         
-        assert pairs[-1][0].name == ""   # Last pair is special
+        assert pairs[-1][0].name == b""   # Last pair is special
         pairs[-1] = (None, pairs[-1][1])
         
         return BtreeInternalNode(pairs)
