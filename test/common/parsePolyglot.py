@@ -36,7 +36,10 @@ def parseYAML(source):
                 sys.stdout.flush()
     
     commentLineRegex = re.compile(r'^\s*#')
-    yamlLineRegex = re.compile(r'^(?P<indent> *)((?P<itemMarker>- +)(?P<itemContent>.*)|((?P<key>[\w\.]+)(?P<keyExtra>: *))?(?P<content>.*))\s*$')
+    # A ':' only separates a key from its value if it is followed by whitespace or
+    # the end of the line.  Otherwise values like 'http://example.com' would be
+    # split into a nested mapping.
+    yamlLineRegex = re.compile(r'^(?P<indent> *)((?P<itemMarker>- +)(?P<itemContent>.*)|((?P<key>[\w\.]+)(?P<keyExtra>:(?: +|$)))?(?P<content>.*))\s*$')
     
     def parseYAML_inner(source, indent):
         returnItem = None
