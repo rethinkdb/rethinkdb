@@ -22,6 +22,14 @@ class Test_parseYAML(unittest.TestCase):
         res = parsePolyglot.parseYAML('''value: first line\n       second line''')
         self.assertEqual(res['value'], 'first line\nsecond line')
     
+    # - colons inside values
+    def test_url_value(self):
+        res = parsePolyglot.parseYAML('url: http://example.com/some/path')
+        self.assertEqual(res, {'url': 'http://example.com/some/path'})
+    def test_time_value(self):
+        res = parsePolyglot.parseYAML('time: 12:30')
+        self.assertEqual(res, {'time': '12:30'})
+    
     # - nesting
     def test_list_in_list(self):
         res = parsePolyglot.parseYAML('''- - a\n  - b\n- c''')
