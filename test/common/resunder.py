@@ -61,7 +61,7 @@ class Daemon:
         sys.stderr.flush()
         si = open(self.stdin, 'r')
         so = open(self.stdout, 'a+')
-        se = open(self.stderr, 'a+', 0)
+        se = open(self.stderr, 'a+', buffering=1)
         os.dup2(si.fileno(), sys.stdin.fileno())
         os.dup2(so.fileno(), sys.stdout.fileno())
         os.dup2(se.fileno(), sys.stderr.fileno())
@@ -159,7 +159,7 @@ class ResunderDaemon(Daemon):
         while True:
             try:
                 client, addr = listener.accept()
-                data = str(client.recv(1024))
+                data = client.recv(1024).decode(errors='replace')
                 matches = re.match(r"(block|unblock) (\d+) (\d+)$", data)
                 if matches is not None:
                     operation = matches.group(1)
@@ -178,7 +178,7 @@ class ResunderDaemon(Daemon):
                     logger.warning('got bad input: %r' % data)
             except socket.timeout:
                 unblock = []
-                for ports, creation_time in self.blocked_ports:
+                for ports, creation_time in self.blocked_ports.items():
                     if creation_time < time.time() - (60 * 60 * 24): # find and remove rules older than 1 day
                         unblock.append(ports)
                 for source_port, dest_port in unblock:
