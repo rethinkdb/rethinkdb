@@ -20,7 +20,7 @@ parse_off64_t = parse_prim('q')
 def make_struct(name, names_and_parsers):
     ty = namedtuple(name, [x[0] for x in names_and_parsers if x[0] is not None])
     def parse(block, offset = 0):
-        assert isinstance(block, str)
+        assert isinstance(block, (bytes, bytearray))
         assert isinstance(offset, int)
         values = []
         for name, parser in names_and_parsers:
@@ -35,11 +35,12 @@ def parse_padding(size):
     return parse
 
 def parse_constant(string):
+    expected = string.encode('latin-1')
     def parse(block, offset = 0):
-        val = block[offset : offset + len(string)]
-        if val != string:
-            raise ValueError("Expected %r, got %r." % (string, val))
-        return None, offset + struct.calcsize("%ds" % len(string))
+        val = block[offset : offset + len(expected)]
+        if val != expected:
+            raise ValueError("Expected %r, got %r." % (expected, val))
+        return None, offset + struct.calcsize("%ds" % len(expected))
     return parse
 
 def parse_array(parser, count):
